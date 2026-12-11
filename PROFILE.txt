@@ -1,0 +1,2 @@
+Extraction profile: 4B
+Compact field guide: tsow/assets/4B/field_instructions.json. Full 17-field reference: tsow/assets/instructions.txt.

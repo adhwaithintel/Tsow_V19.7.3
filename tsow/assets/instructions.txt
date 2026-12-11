@@ -1,0 +1,492 @@
+{
+  "sections": {
+    "Engagement overview": [
+      "company_name",
+      "product_name",
+      "bu",
+      "value_proposition",
+      "use_case"
+    ],
+    "Key contacts": [
+      "intel_contact",
+      "isv_contact",
+      "crm_contact"
+    ],
+    "Targeted AI approach": [
+      "ai_workload",
+      "models",
+      "model_optimizations",
+      "intel_software_stack",
+      "os",
+      "intel_target_hardware"
+    ],
+    "Performance and delivery": [
+      "performance_metrics",
+      "success_criteria",
+      "dependencies"
+    ]
+  },
+  "fields": [
+    {
+      "key": "company_name",
+      "label": "Company Name",
+      "owner": "llm",
+      "aliases": [
+        "Company",
+        "Organization",
+        "ISV Name",
+        "Partner Name",
+        "Customer"
+      ],
+      "definition": "The external company (ISV) whose product is being optimised with Intel.",
+      "rules": [
+        "Use the ISV's official name as written; keep a stated abbreviation.",
+        "If several companies appear, choose the ISV whose solution is in scope."
+      ],
+      "avoid": [
+        "Intel",
+        "the product or model name",
+        "an end customer (unless it is the ISV itself)",
+        "a name guessed from an e-mail domain"
+      ],
+      "format": "Name only, one line.",
+      "example": "Acme Analytics"
+    },
+    {
+      "key": "product_name",
+      "label": "Product Name",
+      "owner": "llm",
+      "aliases": [
+        "Product",
+        "Solution Name",
+        "Application Name",
+        "Platform Name"
+      ],
+      "definition": "The named product, platform or solution being optimised.",
+      "rules": [
+        "Use the stated product name only; never build a name from a description.",
+        "Leave empty if no product name is stated."
+      ],
+      "avoid": [
+        "company name",
+        "model name",
+        "framework or serving engine",
+        "a URL"
+      ],
+      "format": "Name only, one line.",
+      "example": "Acme Vision Agent"
+    },
+    {
+      "key": "bu",
+      "label": "BU",
+      "owner": "llm",
+      "aliases": [
+        "Business Unit",
+        "Intel BU",
+        "Cloud/Edge",
+        "Deployment Segment"
+      ],
+      "definition": "Intel Business Unit for this engagement. Allowed outputs are exactly Cloud, Edge, or Cloud, Edge. Determine from an explicit BU label when present; otherwise use the source's stated deployment environment.",
+      "rules": [
+        "First check for an explicit Intel BU assignment. If present, it takes precedence over deployment clues.",
+        "If no explicit Intel BU is stated, inspect the actual questionnaire answer and source statements describing where THIS product/workload is deployed or intended to run. Ignore question wording when the answer is blank or does not affirm a deployment.",
+        "Cloud: choose Cloud when the product/workload is explicitly hosted, deployed or intended to run on a cloud platform or cloud infrastructure such as AWS/Amazon Web Services, Microsoft Azure, GCP/Google Cloud, OCI, IBM Cloud or Alibaba Cloud. A provider mention unrelated to this product is not evidence.",
+        "Edge: choose Edge when the product/workload is explicitly deployed or intended to run on customer-owned/on-premises infrastructure, local or mobile PCs, workstations, industrial systems, edge servers or edge devices. A hardware mention alone is not enough unless it describes the deployment target.",
+        "Cloud, Edge: choose this only when the source establishes that both cloud and edge/on-premises/local deployment are genuinely in scope for this same product/engagement. Do not choose both merely because both are mentioned as alternatives or possibilities.",
+        "When a questionnaire has a deployment question followed by an answer, classify from the answer value, not the question label. Treat answers such as AWS and customer on-prem servers as both only when both are confirmed/in scope.",
+        "Do not infer from company industry, AI workload, model type or hardware brand alone. If deployment evidence is absent, hypothetical, contradictory or ambiguous, return empty."
+      ],
+      "avoid": [
+        "industry vertical",
+        "customer's internal department",
+        "question wording without its answer"
+      ],
+      "format": "Exactly Cloud, Edge, or Cloud, Edge; otherwise empty.",
+      "example": "Edge"
+    },
+    {
+      "key": "intel_contact",
+      "label": "Intel Contact",
+      "owner": "llm",
+      "aliases": [
+        "Intel Team",
+        "IEM",
+        "TSE",
+        "Intel Participants"
+      ],
+      "definition": "Named Intel employees in the engagement.",
+      "rules": [
+        "Include only people the document clearly identifies as Intel (stated affiliation or Intel role such as IEM or TSE).",
+        "Add the role in parentheses when stated."
+      ],
+      "avoid": [
+        "ISV/client people",
+        "speakers with unclear affiliation",
+        "an employer guessed from a first name"
+      ],
+      "format": "Array of people; each item: Name (Role)",
+      "example": "- Jane Doe (TSE)"
+    },
+    {
+      "key": "isv_contact",
+      "label": "ISV Contact",
+      "owner": "llm",
+      "aliases": [
+        "Partner Contacts",
+        "Customer Contacts",
+        "Client Participants",
+        "Company Contacts"
+      ],
+      "definition": "Named people from the ISV company.",
+      "rules": [
+        "Include only people clearly identified as ISV/company staff; keep title or role in parentheses.",
+        "A speaker is not ISV staff just because they are not from Intel."
+      ],
+      "avoid": [
+        "Intel people",
+        "unidentified speakers"
+      ],
+      "format": "Array of people; each item: Name (Title)",
+      "example": "- John Roe (Head of Data Science)"
+    },
+    {
+      "key": "crm_contact",
+      "label": "CRM Contact",
+      "owner": "python",
+      "aliases": [
+        "CRM Contact ID",
+        "Salesforce Contact ID",
+        "Contact ID"
+      ],
+      "definition": "Salesforce record ID (15 or 18 alphanumeric characters), or Salesforce record URL containing that ID, explicitly supplied in the document or directly in the user instructions/prompt for this run.",
+      "rules": [
+        "Extract a Salesforce/CRM record ID explicitly supplied either in the source document OR in the user instructions/prompt for this run. A direct user-provided ID labelled Salesforce ID, CRM ID, Salesforce record ID or CRM record ID is valid evidence.",
+        "For the CRM field only, the direct user prompt is an authorized source even when the other fields must be extracted from the document. Do not apply the document-only restriction to an explicitly labelled CRM ID in the user prompt.",
+        "Copy the complete 15- or 18-character alphanumeric ID exactly as written, preserving every character and its case. Never truncate, normalize, reformat, repair or reconstruct it.",
+        "Accept Salesforce record IDs of any object type, including Contact, Case, Opportunity and other Salesforce records; do not restrict the prefix to 003.",
+        "Accept an explicitly identified Salesforce record URL containing the complete 15- or 18-character record ID.",
+        "Return only the ID or record URL, with no label, explanation or surrounding text.",
+        "Do not return unrelated meeting IDs, ticket IDs, phone numbers, arbitrary alphanumeric strings or identifiers not identified as Salesforce/CRM records.",
+        "If no complete explicitly identified Salesforce/CRM ID or record URL is present, return an empty string."
+      ],
+      "avoid": [
+        "partial or truncated IDs",
+        "unrelated meeting IDs, ticket IDs or arbitrary codes",
+        "reconstructed identifiers"
+      ],
+      "format": "Exact 15- or 18-character Salesforce record ID, or Salesforce record URL; ID only, no explanation.",
+      "example": "5003000000000duI000"
+    },
+    {
+      "key": "value_proposition",
+      "label": "Value Proposition",
+      "owner": "llm",
+      "aliases": [
+        "Business Value",
+        "Business Benefits",
+        "Engagement Rationale",
+        "Why Intel"
+      ],
+      "definition": "Why this engagement matters: the problem solved, the benefit, and why Intel's platform or collaboration is relevant.",
+      "rules": [
+        "Write one paragraph of 3 to 5 sentences (about 350 to 900 characters; never more than 1,014): (1) the problem or goal, (2) what the ISV's product does about it, (3) the expected benefit or outcome, (4) why Intel hardware, software or this collaboration matters, only if the document says so.",
+        "Use only what the document states; do not add revenue, adoption or market claims.",
+        "Keep possible outcomes conditional ('could', 'potential') when they are opportunities, not commitments.",
+        "Add an Intel benefit only if the document supports one.",
+        "Hard maximum: 1,014 characters including spaces and bullet markers. Preserve only the most decision-relevant supported business and technical value."
+      ],
+      "avoid": [
+        "company history",
+        "unrelated roadmap"
+      ],
+      "format": "Maximum 1,014 characters. Concise paragraph or meaningful bullets.",
+      "example": "Acme's vision agent reduces manual monitoring. Optimising it on Intel Xeon could enable lower-cost on-premises deployment."
+    },
+    {
+      "key": "use_case",
+      "label": "Use Case",
+      "owner": "llm",
+      "aliases": [
+        "Application",
+        "AI Use Case",
+        "Target Application",
+        "Business Use Case"
+      ],
+      "definition": "What the product does in practice: application domain and the distinct AI tasks.",
+      "rules": [
+        "Describe the actual scenario, input, processing and output in concise language.",
+        "Prefer one short paragraph or 2-3 meaningful bullets; combine related actions and remove repetition.",
+        "Do not exceed three bullets unless the user manually expands the final value.",
+        "Hard maximum: 189 characters including spaces and bullet markers. If the source contains more information, select the most important application tasks; do not exceed the limit."
+      ],
+      "avoid": [
+        "company background",
+        "optimisation activity itself",
+        "hardware availability"
+      ],
+      "format": "Maximum 189 characters. One concise sentence or short bullets.",
+      "example": "- Real-time traffic incident detection\n- Natural-language video search"
+    },
+    {
+      "key": "ai_workload",
+      "label": "AI Workload",
+      "owner": "llm",
+      "aliases": [
+        "Model Type",
+        "AI Domain",
+        "Workload",
+        "AI Approach"
+      ],
+      "definition": "Classification of the solution workload. Allowed values only: CV, NLP, LLM, GenAI, GNN and VLM.",
+      "rules": [
+        "Prefer these six primary categories when supported: CV, NLP, LLM, GenAI, GNN, VLM.",
+        "OCR and document-image processing generally fall under CV; text-only document understanding may also involve NLP or LLM.",
+        "Use VLM only when a model jointly processes visual input and language. CV output later queried by an LLM is CV and LLM, not automatically VLM.",
+        "Do not infer a category solely from the industry or application name."
+      ],
+      "avoid": [
+        "model names",
+        "framework names",
+        "hardware"
+      ],
+      "format": "Array of supported primary categories; use a precise additional category only when necessary.",
+      "example": "CV, LLM"
+    },
+    {
+      "key": "intel_software_stack",
+      "label": "Intel Software Stack",
+      "owner": "llm",
+      "aliases": [
+        "Intel Software",
+        "Intel Runtime",
+        "Inference Engine",
+        "Intel Tools"
+      ],
+      "definition": "Intel software technologies explicitly named as used, evaluated, or proposed for this engagement's Intel optimization/deployment path. Keep the technology/product name as stated.",
+      "rules": [
+        "Extract every Intel software technology explicitly named in the source, including OpenVINO, OpenVINO GenAI, Intel Extension for PyTorch (IPEX), oneAPI, oneDNN, Intel MKL and LLM-Scaler when stated.",
+        "Recognize common spelling and abbreviation variants: IPEX / Intel Extension for PyTorch; oneDNN / oneDNN; oneAPI / oneAPI; LLM-Scaler / LLM Scaler. Preserve the canonical product name and any explicitly stated component/version.",
+        "Do not require the entire model-generated phrase to appear as one exact substring. Identify the actual named Intel product within a longer phrase, while ensuring that product itself is supported by the source.",
+        "Include only products explicitly stated as used, evaluated, planned or proposed for this engagement. Preserve the status when it materially distinguishes a proposal from a current deployment.",
+        "Do not include generic or non-Intel tools such as PyTorch by itself, ONNX, TensorRT, CUDA, DeepStream, vLLM, Docker or Kubernetes. IPEX is Intel Extension for PyTorch and is distinct from generic PyTorch.",
+        "Do not treat Intel hardware, processors, architectures or AI workloads as software products.",
+        "If no Intel software is named, return an empty array. Python applies approved defaults later; never add them."
+      ],
+      "avoid": [
+        "generic PyTorch without IPEX",
+        "ONNX",
+        "TensorRT",
+        "CUDA",
+        "DeepStream",
+        "vLLM",
+        "Docker",
+        "Kubernetes",
+        "hardware names"
+      ],
+      "format": "Comma-separated Intel software product names; empty if none are explicitly supported.",
+      "example": "OpenVINO, OpenVINO GenAI"
+    },
+    {
+      "key": "models",
+      "label": "Models",
+      "owner": "llm",
+      "aliases": [
+        "Model/s",
+        "Model Name",
+        "AI Models",
+        "Model Architecture",
+        "Topology"
+      ],
+      "definition": "Named AI/ML models and architectures used or planned.",
+      "rules": [
+        "List every named model, not only the main one; keep exact names, versions and sizes.",
+        "Include named adapters (e.g. LoRA) and graph model types (GNN, TGN) that are part of the design.",
+        "Mark roles when stated (CV, VLM, main, candidate)."
+      ],
+      "avoid": [
+        "frameworks",
+        "serving engines",
+        "hardware",
+        "tasks without a model name"
+      ],
+      "format": "Comma-separated model names or roles; capitalize each item; no bullets.",
+      "example": "CV: ModelA-v3\nVLM: ModelB-8B (main)"
+    },
+    {
+      "key": "model_optimizations",
+      "label": "Model Optimizations",
+      "owner": "llm",
+      "aliases": [
+        "Precision Formats",
+        "Quantization",
+        "Model Precision",
+        "Model Compression"
+      ],
+      "definition": "Precision formats explicitly mentioned for the optimised models.",
+      "rules": [
+        "Extract only precision formats that are written in the source.",
+        "If none is written, return an empty array. Python applies approved defaults later; never add them."
+      ],
+      "avoid": [
+        "software engines",
+        "hardware names",
+        "LoRA/adapters",
+        "other optimisation methods"
+      ],
+      "format": "Comma-separated precision formats. Apply the approved post-merge defaults when no explicit format is supplied.",
+      "example": "INT8, FP16"
+    },
+    {
+      "key": "os",
+      "label": "OS",
+      "owner": "llm",
+      "aliases": [
+        "Operating System",
+        "Deployment OS",
+        "Platform OS"
+      ],
+      "definition": "Operating system and version of the workload environment.",
+      "rules": [
+        "Keep the exact name and version.",
+        "Use separate lines only if training and inference differ."
+      ],
+      "avoid": [
+        "Docker",
+        "Python/C++",
+        "frameworks"
+      ],
+      "format": "One line in most cases.",
+      "example": "Ubuntu 24.04 LTS"
+    },
+    {
+      "key": "intel_target_hardware",
+      "label": "Intel Target Hardware",
+      "owner": "llm",
+      "aliases": [
+        "Target Hardware",
+        "Intel Platform",
+        "Hardware Platform",
+        "Intel System"
+      ],
+      "definition": "Intel hardware that is targeted, preferred, proposed or evaluated for the optimisation.",
+      "rules": [
+        "Intel hardware only. The ISV's current NVIDIA/AMD hardware is NOT the Intel target; leave it out.",
+        "Keep family, codename, SKU and accelerator count exactly as written; never guess a SKU.",
+        "Preserve the hardware family/codename as stated. Do not append status words such as proposed, preferred or under evaluation to the displayed hardware name; status can remain in evidence/context if relevant."
+      ],
+      "avoid": [
+        "NVIDIA/AMD",
+        "cloud instance types with no Intel identification",
+        "software"
+      ],
+      "format": "Intel platform name only (for example, Panther Lake). Do not add proposed/preferred/status wording to the value.",
+      "example": "Intel Xeon 6 (Granite Rapids) - proposed"
+    },
+    {
+      "key": "performance_metrics",
+      "label": "Performance Metrics",
+      "owner": "llm",
+      "aliases": [
+        "KPIs",
+        "Evaluation Metrics",
+        "Benchmark Metrics",
+        "Metrics"
+      ],
+      "definition": "The NAMES of the measures that appear in Success Criteria. Same measures, name only; Success Criteria holds the targets.",
+      "rules": [
+        "For every target in Success Criteria, return only the name of the measure it targets (no numbers, operators, units, hardware, workload or conditions).",
+        "Use the same measure names as Success Criteria; do not add a measure that Success Criteria does not contain.",
+        "If the source names measures but states no targets, list those names.",
+        "If no measure is named, return an empty array. Hard maximum 160 characters including spaces and bullet markers."
+      ],
+      "avoid": [
+        "complete success-criteria sentences",
+        "numeric targets and thresholds",
+        "acceptance conditions",
+        "generic performance improvement",
+        "metrics copied from examples"
+      ],
+      "format": "List of short metric names; maximum 160 characters in total.",
+      "example": "- Inference latency (detection, end-to-end)\n- Accuracy"
+    },
+    {
+      "key": "success_criteria",
+      "label": "Success Criteria",
+      "owner": "llm",
+      "aliases": [
+        "Acceptance Criteria",
+        "Targets",
+        "Success Metrics",
+        "Optimization Goals",
+        "Benchmark Targets"
+      ],
+      "definition": "Measurable targets and the conditions under which they apply.",
+      "rules": [
+        "Write each criterion as measure + target value + condition. Always keep the measure name; Performance Metrics is the list of these names.",
+        "Keep numbers, units, operators (<, <=, >=), percentiles, workload, concurrency, baseline and hardware exactly.",
+        "Keep status words (target, proposed, evaluate). Do not turn an aspiration into a commitment or invent a number.",
+        "Include a non-numeric condition only when stated as acceptance (e.g. 'maintain baseline accuracy').",
+        "Hard maximum: 276 characters including spaces and bullet markers. Output concise bullet points and preserve exact targets/units."
+      ],
+      "avoid": [
+        "metric names without a target",
+        "business claims"
+      ],
+      "format": "Bullet points; maximum 276 characters.",
+      "example": "- Target <= 50 ms per frame for detection\n- Maintain baseline accuracy"
+    },
+    {
+      "key": "dependencies",
+      "label": "Dependencies",
+      "owner": "llm",
+      "aliases": [
+        "Optimization Lead",
+        "Prerequisites",
+        "Collaboration Model",
+        "Optimization Ownership"
+      ],
+      "definition": "Explicit prerequisites or engagement ownership that the source says are required for this optimization. Allowed output categories: Hardware availability; Virtual machine availability; Availability of client benchmarks/client scripts; Self-optimization (customer-led); Co-development optimization; TSE-led optimization.",
+      "rules": [
+        "Extract only a dependency or ownership model explicitly stated as required, agreed, assigned or necessary for this engagement.",
+        "Hardware availability: include when the source says hardware must be available/provided, hardware availability is required, or the team needs access to the hardware to perform the work. Do not include merely because a hardware model or specification is discussed.",
+        "Virtual machine availability: include when a VM/virtual machine must be provided, made available, or access to a VM is explicitly required.",
+        "Client scripts: include Availability of client benchmarks/client scripts only when the source explicitly says the client/customer must provide, share, send or make benchmark/evaluation/inference scripts available. A statement that the client currently uses its own scripts is not by itself a dependency.",
+        "TSE-led optimization: include only when Intel TSE/TSE team is explicitly stated to lead or own optimization.",
+        "Self-optimization (customer-led): include only when the customer/client/ISV is explicitly stated to perform or lead the optimization themselves.",
+        "Co-development optimization: include only when both parties are explicitly stated to jointly develop or co-develop the optimization.",
+        "Do not infer ownership from who attended the meeting, who supplied information, or normal engagement practice.",
+        "Do not convert questions, possibilities, suggestions, rejected options, or statements of missing/unfinalized specifications into dependencies.",
+        "If no approved dependency or ownership category is explicitly supported, return an empty array."
+      ],
+      "avoid": [
+        "datasets",
+        "weights",
+        "repositories",
+        "licenses",
+        "people or meetings",
+        "generic access to Intel resources",
+        "mere mention of a hardware specification",
+        "client's existing scripts unless their provision is required"
+      ],
+      "format": "Array of concise approved dependency labels; empty if none.",
+      "example": "- Self-optimization (customer-led)\n- Hardware availability"
+    }
+  ],
+  "source_instructions": {
+    "user_prompt": {
+      "label": "User prompt",
+      "notes": "Free-text instructions from the engagement owner. It is usually short and covers only some fields. Explicit statements here are the latest decisions. Fill only the fields it actually addresses; leave every other field empty. An explicit Intel BU assignment takes priority; if absent, infer BU only from clear actual deployment context.",
+      "use_aliases": false
+    },
+    "questionnaire": {
+      "label": "Questionnaire",
+      "notes": "A technical form completed by the ISV: 'Label: value' lines, sometimes with Training and Inference columns. Distinguish current customer hardware/software from Intel target hardware/software using the field labels and surrounding context. Do not assume that all Training/Inference entries are current or that they are Intel targets. The form rarely names Intel contacts, Intel hardware, targets or dependencies; leave those empty unless the form states them. Use the 'Form labels' in the field guide to match form labels to fields.",
+      "use_aliases": true
+    },
+    "transcript": {
+      "label": "Meeting transcript",
+      "notes": "A meeting transcript. Each turn starts with a speaker name and a timestamp. Speech-to-text may misspell names; copy names as they appear. People are Intel or ISV staff only if the conversation says so. Separate agreed decisions from ideas, questions and proposals; if a point is changed later, use the later statement. Do not treat small talk as evidence.",
+      "use_aliases": false
+    }
+  }
+}
